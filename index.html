@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="The Option">
+<meta name="theme-color" content="#0e1116">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>The Option</title>
+<style>
+:root{--bg:#0e1116;--card:#161b22;--line:#262d36;--tx:#e6edf3;--mu:#8b949e;--ac:#4da3ff;--gr:#3fb950;--rd:#f85149;--or:#f0883e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text",Segoe UI,Roboto,sans-serif}
+body{padding:calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 84px)}
+h1{font-size:22px;font-weight:600;margin:4px 0 2px;letter-spacing:-.3px}
+h2{font-size:13px;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:.6px;margin:18px 0 8px}
+.sub{color:var(--mu);font-size:13px;margin:0 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+select,input,button{font:inherit;color:var(--tx);background:#0b0e13;border:1px solid var(--line);border-radius:10px;height:40px;padding:0 10px;min-width:0}
+input[type=number]{width:100%}
+button{background:#1c232c;cursor:pointer}
+button.pri{background:var(--ac);border-color:var(--ac);color:#04111f;font-weight:600}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lab{font-size:12px;color:var(--mu);margin:0 0 3px}
+.leg{display:grid;grid-template-columns:72px 52px 84px minmax(0,1fr) 36px;gap:6px;margin-bottom:6px}
+.leg button{padding:0}
+.stat{background:#0b0e13;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.stat .k{font-size:11px;color:var(--mu)}
+.stat .v{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.pos{color:var(--gr)}.neg{color:var(--rd)}
+.sl{display:grid;grid-template-columns:78px minmax(0,1fr) 64px;align-items:center;gap:8px;margin:6px 0}
+.sl span{font-size:13px;color:var(--mu)}
+.sl b{font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{height:auto;padding:0;border:0;background:transparent;accent-color:var(--ac)}
+canvas{width:100%;height:260px;display:block;touch-action:none}
+.keyrow{display:flex;gap:14px;font-size:12px;color:var(--mu);margin:0 0 6px}
+.keyrow i{display:inline-block;width:14px;height:0;border-top:2px solid var(--ac);vertical-align:middle;margin-right:5px}
+.keyrow i.d{border-top:2px dashed var(--or)}
+#readout{font-size:13px;color:var(--mu);min-height:20px;margin-top:6px;font-variant-numeric:tabular-nums}
+.note{font-size:12px;color:var(--mu);margin:8px 0 0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(14,17,22,.96);border-top:1px solid var(--line);padding:6px 10px calc(env(safe-area-inset-bottom) + 6px);gap:8px}
+nav button{flex:1;height:46px;border:0;background:transparent;color:var(--mu);font-weight:600}
+nav button.on{color:var(--ac);background:#132235}
+.hide{display:none}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:0 12px}
+summary{padding:12px 0;font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:8px}
+summary::-webkit-details-marker{display:none}
+summary small{color:var(--mu);font-weight:400}
+details p{margin:0 0 10px;color:#c9d1d9;font-size:14px}
+.legs-txt{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--ac);margin:0 0 8px}
+details button{margin:0 0 12px;height:34px}
+#q{width:100%;margin-bottom:10px}
+.pill{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;background:#1c232c;color:var(--mu);margin-left:6px;vertical-align:middle}
+</style>
+</head>
+<body>
+
+<section id="tab-build">
+  <h1>The Option</h1>
+  <p class="sub">Build a trade, then stress it.</p>
+
+  <h2>Market</h2>
+  <div class="card">
+    <select id="mkt" style="width:100%;margin-bottom:8px"></select>
+    <div class="g3">
+      <div><p class="lab" id="Flab">Futures</p><input type="number" id="F" inputmode="decimal"></div>
+      <div><p class="lab">Implied vol %</p><input type="number" id="ivIn" inputmode="decimal"></div>
+      <div><p class="lab">Days to expiry</p><input type="number" id="daysIn" inputmode="numeric"></div>
+    </div>
+    <p class="note" id="mktNote"></p>
+    <button id="fxBtn" class="hide" style="width:100%;margin-top:8px">Pull today's spot rate (free, ECB daily)</button>
+  </div>
+
+  <h2>Strategy</h2>
+  <div class="card">
+    <select id="preset" style="width:100%;margin-bottom:10px"></select>
+    <div class="leg" style="margin-bottom:2px"><p class="lab">Side</p><p class="lab">Qty</p><p class="lab">Type</p><p class="lab">Strike</p><p class="lab"></p></div>
+    <div id="legs"></div>
+    <button id="addLeg" style="width:100%">+ Add leg</button>
+  </div>
+
+  <h2>At expiry</h2>
+  <div class="g2">
+    <div class="stat"><div class="k" id="premK">Net premium</div><div class="v" id="prem"></div></div>
+    <div class="stat"><div class="k">Breakeven(s)</div><div class="v" id="be" style="font-size:14px"></div></div>
+    <div class="stat"><div class="k">Max profit</div><div class="v pos" id="maxP"></div></div>
+    <div class="stat"><div class="k">Max loss</div><div class="v neg" id="maxL"></div></div>
+  </div>
+
+  <h2>What if</h2>
+  <div class="card">
+    <div class="sl"><span>Price move</span><input type="range" id="sh" min="-30" max="30" step="1" value="0"><b id="shO"></b></div>
+    <div class="sl"><span>Implied vol</span><input type="range" id="siv" min="1" max="100" step="1"><b id="sivO"></b></div>
+    <div class="sl"><span>Days left</span><input type="range" id="sd" min="0" step="1"><b id="sdO"></b></div>
+    <button id="reset" style="width:100%;height:34px;margin-top:4px">Reset to today</button>
+  </div>
+  <div class="g2" style="margin-top:8px">
+    <div class="stat"><div class="k">P&amp;L in this scenario</div><div class="v" id="pnl"></div></div>
+    <div class="stat"><div class="k">Delta (futures equiv.)</div><div class="v" id="dl"></div></div>
+    <div class="stat"><div class="k">Gamma (Δ per 1% move)</div><div class="v" id="gm"></div></div>
+    <div class="stat"><div class="k">Theta ($ per day)</div><div class="v" id="th"></div></div>
+    <div class="stat"><div class="k">Vega ($ per vol pt)</div><div class="v" id="vg"></div></div>
+    <div class="stat"><div class="k">Futures in scenario</div><div class="v" id="fs"></div></div>
+  </div>
+
+  <h2>Payoff</h2>
+  <div class="card">
+    <div class="keyrow"><span><i></i>With days left</span><span><i class="d"></i>At expiry</span></div>
+    <canvas id="ch"></canvas>
+    <div id="readout">Touch the chart to read values.</div>
+  </div>
+  <p class="note">All P&amp;L in US$ for the quantities shown (1 = one contract). Model: Black-76, flat vol, 4% rate. A learning and idea tool, not a pricing source.</p>
+</section>
+
+<section id="tab-learn" class="hide">
+  <h1>Learn</h1>
+  <p class="sub">The vocabulary, in plain English. Tap a structure's button to load it.</p>
+  <input id="q" placeholder="Search delta, butterfly, skew">
+  <div id="learn"></div>
+</section>
+
+<nav>
+  <button id="nb" class="on">Build</button>
+  <button id="nl">Learn</button>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+const MK={
+ ZS:{n:'Soybeans · CBOT',F:1080,m:50,step:10,dec:1,unit:'¢/bu',iv:18,size:'5,000 bu. $50 per 1¢ move.'},
+ ZM:{n:'Soybean meal · CBOT',F:300,m:100,step:5,dec:1,unit:'$/short ton',iv:22,size:'100 short tons. $100 per $1 move.'},
+ ZL:{n:'Soybean oil · CBOT',F:50,m:600,step:0.5,dec:2,unit:'¢/lb',iv:28,size:'60,000 lb. $600 per 1¢ move.'},
+ ZC:{n:'Corn · CBOT',F:440,m:50,step:5,dec:1,unit:'¢/bu',iv:22,size:'5,000 bu. $50 per 1¢ move.'},
+ SB:{n:'Sugar No. 11 · ICE',F:15,m:1120,step:0.25,dec:2,unit:'¢/lb',iv:28,size:'112,000 lb. $1,120 per 1¢ move.'},
+ '6E':{n:'Euro FX · CME',F:1.16,m:125000,step:0.005,dec:4,unit:'USD per EUR',iv:7,size:'€125,000. $12.50 per 0.0001 move.',fx:'EUR'},
+ '6L':{n:'Brazilian real · CME',F:0.185,m:100000,step:0.0025,dec:4,unit:'USD per BRL',iv:14,size:'R$100,000. $10 per 0.0001 move. Thin market: most BRL hedging is OTC.',fx:'BRL'}
+};
+const PR={
+ lc:['Long call',[[1,'C',0]]],
+ lp:['Long put',[[1,'P',0]]],
+ bcs:['Bull call spread',[[1,'C',0],[-1,'C',.05]]],
+ bps:['Bear put spread',[[1,'P',0],[-1,'P',-.05]]],
+ strad:['Long straddle',[[1,'C',0],[1,'P',0]]],
+ strang:['Long strangle',[[1,'C',.04],[1,'P',-.04]]],
+ sstrang:['Short strangle',[[-1,'C',.05],[-1,'P',-.05]]],
+ fly:['Call butterfly',[[1,'C',-.04],[-2,'C',0],[1,'C',.04]]],
+ condor:['Iron condor',[[1,'P',-.08],[-1,'P',-.04],[-1,'C',.04],[1,'C',.08]]],
+ collar:['Collar (with futures)',[[1,'F',0],[1,'P',-.03],[-1,'C',.04]]],
+ fence:['Fence / 3-way (with futures)',[[1,'F',0],[1,'P',-.03],[-1,'P',-.09],[-1,'C',.05]]],
+ rr:['Risk reversal',[[1,'C',.04],[-1,'P',-.04]]],
+ ratio:['1x2 put ratio spread',[[1,'P',0],[-2,'P',-.05]]],
+ custom:['Custom',null]
+};
+const R=0.04;
+let S={mk:'ZS',legs:[],preset:'lp',inp:{},hover:null};
+try{const s=JSON.parse(localStorage.getItem('theoption.v1')||'{}');if(s.inp)S.inp=s.inp;if(s.mk&&MK[s.mk])S.mk=s.mk;}catch(e){}
+function save(){try{localStorage.setItem('theoption.v1',JSON.stringify({inp:S.inp,mk:S.mk}))}catch(e){}}
+function inp(){const k=S.mk;if(!S.inp[k])S.inp[k]={F:MK[k].F,iv:MK[k].iv,days:60};return S.inp[k]}
+
+const Ncdf=x=>{const t=1/(1+0.2316419*Math.abs(x)),d=0.3989423*Math.exp(-x*x/2),p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return x>0?1-p:p};
+function b76(F,K,v,T,cp){if(T<=1e-9||v<=0)return cp=='C'?Math.max(F-K,0):Math.max(K-F,0);const sq=v*Math.sqrt(T),d1=(Math.log(F/K)+0.5*v*v*T)/sq,d2=d1-sq,df=Math.exp(-R*T);return cp=='C'?df*(F*Ncdf(d1)-K*Ncdf(d2)):df*(K*Ncdf(-d2)-F*Ncdf(-d1))}
+function legVal(l,F,v,T){return l.type=='F'?F-l.K:b76(F,l.K,v,T,l.type)}
+function posVal(F,v,T){return S.legs.reduce((a,l)=>a+l.side*l.q*legVal(l,F,v,T),0)}
+function entry(){const i=inp();return posVal(i.F,i.iv/100,i.days/365)}
+function pnl(F,v,T){return(posVal(F,v,T)-entry())*MK[S.mk].m}
+const m$=v=>(v<0?'-':'')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US');
+const k$=v=>{const a=Math.abs(v);return(v<0?'-':'')+'$'+(a>=1e6?(a/1e6).toFixed(1)+'m':a>=1e3?(a/1e3).toFixed(a>=1e4?0:1)+'k':Math.round(a))};
+const px=v=>(+v).toFixed(MK[S.mk].dec);
+const rd=K=>{const m=MK[S.mk];return +(Math.round(K/m.step)*m.step).toFixed(m.dec+2)};
+
+function buildMkt(){$('mkt').innerHTML=Object.entries(MK).map(([k,m])=>`<option value="${k}">${m.n}</option>`).join('');$('mkt').value=S.mk;
+ $('preset').innerHTML=Object.entries(PR).map(([k,p])=>`<option value="${k}">${p[0]}</option>`).join('')}
+function loadMkt(){const m=MK[S.mk],i=inp();$('F').value=i.F;$('F').step=m.step/10;$('ivIn').value=i.iv;$('daysIn').value=i.days;
+ $('Flab').textContent='Futures ('+m.unit+')';$('mktNote').textContent=m.size+' Prices you type are saved on this phone.';
+ $('fxBtn').classList.toggle('hide',!m.fx)}
+function applyPreset(k){S.preset=k;$('preset').value=k;if(!PR[k][1])return;const i=inp();
+ S.legs=PR[k][1].map(([q,t,o])=>({side:q>0?1:-1,q:Math.abs(q),type:t,K:t=='F'?+i.F:rd(i.F*(1+o))}));renderLegs();resetScen()}
+function renderLegs(){const m=MK[S.mk];$('legs').innerHTML=S.legs.map((l,j)=>`<div class="leg" data-j="${j}">
+ <select data-k="side"><option value="1"${l.side>0?' selected':''}>Buy</option><option value="-1"${l.side<0?' selected':''}>Sell</option></select>
+ <input type="number" data-k="q" min="1" max="99" value="${l.q}" inputmode="numeric">
+ <select data-k="type"><option value="C"${l.type=='C'?' selected':''}>Call</option><option value="P"${l.type=='P'?' selected':''}>Put</option><option value="F"${l.type=='F'?' selected':''}>Futures</option></select>
+ <input type="number" data-k="K" step="${m.step}" value="${l.type=='F'?px(inp().F):l.K}" ${l.type=='F'?'disabled':''} inputmode="decimal">
+ <button data-del aria-label="Remove leg">✕</button></div>`).join('')||'<p class="note" style="margin:0 0 8px">No legs yet. Add one below or pick a preset.</p>'}
+$('legs').addEventListener('change',e=>{const r=e.target.closest('.leg');if(!r)return;const l=S.legs[+r.dataset.j],k=e.target.dataset.k;
+ if(k=='side')l.side=+e.target.value;if(k=='q')l.q=Math.max(1,Math.round(+e.target.value||1));
+ if(k=='type'){l.type=e.target.value;if(l.type=='F')l.K=+inp().F;else if(!l.K||l.K==+inp().F)l.K=rd(inp().F)}
+ if(k=='K'){const v=+e.target.value;if(v>0)l.K=v}
+ $('preset').value='custom';S.preset='custom';renderLegs();calc()});
+$('legs').addEventListener('click',e=>{if(!e.target.hasAttribute('data-del'))return;S.legs.splice(+e.target.closest('.leg').dataset.j,1);$('preset').value='custom';renderLegs();calc()});
+$('addLeg').onclick=()=>{S.legs.push({side:1,q:1,type:'C',K:rd(inp().F)});$('preset').value='custom';renderLegs();calc()};
+$('preset').onchange=e=>{if(e.target.value=='custom'){S.preset='custom';return}applyPreset(e.target.value)};
+$('mkt').onchange=e=>{S.mk=e.target.value;save();loadMkt();applyPreset(S.preset=='custom'?'lp':S.preset)};
+function onBase(){const i=inp(),F=+$('F').value,iv=+$('ivIn').value,d=Math.round(+$('daysIn').value);
+ if(F>0)i.F=F;if(iv>0&&iv<300)i.iv=iv;if(d>=1&&d<=730)i.days=d;S.legs.forEach(l=>{if(l.type=='F')l.K=+i.F});save();renderLegs();resetScen()}
+['F','ivIn','daysIn'].forEach(id=>$(id).addEventListener('change',onBase));
+
+function resetScen(){const i=inp();$('sh').value=0;$('siv').value=Math.round(i.iv);$('sd').max=i.days;$('sd').value=i.days;calc()}
+$('reset').onclick=resetScen;['sh','siv','sd'].forEach(id=>$(id).addEventListener('input',calc));
+
+function scen(){const i=inp();return{F:i.F*(1+$('sh').value/100),v:$('siv').value/100,T:$('sd').value/365,d:+$('sd').value}}
+function calc(){const m=MK[S.mk],i=inp(),s=scen();
+ $('shO').textContent=($('sh').value>0?'+':'')+$('sh').value+'%';$('sivO').textContent=$('siv').value+'%';$('sdO').textContent=s.d+'d';
+ const opt=S.legs.filter(l=>l.type!='F').reduce((a,l)=>a+l.side*l.q*b76(i.F,l.K,i.iv/100,i.days/365,l.type),0)*m.m;
+ $('premK').textContent=opt>=0?'Net premium (you pay)':'Net premium (you collect)';$('prem').textContent=m$(Math.abs(opt));
+ const ex=x=>pnl(x,0,0),xs=[];for(let j=0;j<=600;j++)xs.push(i.F*(0.001+j*0.005));
+ const ys=xs.map(ex);let mx=Math.max(...ys),mn=Math.min(...ys);
+ const up=ex(i.F*3.2)-ex(i.F*3.0),dn=ex(i.F*0.5)-ex(i.F*0.45);
+ $('maxP').textContent=S.legs.length?(up>1?'Unlimited':m$(mx)):'–';
+ $('maxL').textContent=S.legs.length?(up<-1?'Unlimited':dn>1?'Open as price falls':m$(mn)):'–';
+ const be=[];for(let j=1;j<xs.length;j++){if(xs[j]>i.F*2.5)break;const a=ys[j-1],b=ys[j];if((a<0&&b>=0)||(a>0&&b<=0)){be.push(xs[j-1]+(xs[j]-xs[j-1])*(Math.abs(a)/(Math.abs(a)+Math.abs(b))))}}
+ $('be').textContent=be.length?be.slice(0,3).map(px).join(' / '):'None';
+ const now=pnl(s.F,s.v,s.T),h=s.F*0.0005,pv=(F)=>posVal(F,s.v,s.T);
+ const dl=(pv(s.F+h)-pv(s.F-h))/(2*h),F2=s.F*1.01,dl2=(pv(F2+h)-pv(F2-h))/(2*h);
+ const pe=$('pnl');pe.textContent=m$(now);pe.className='v '+(now>=0?'pos':'neg');
+ $('dl').textContent=dl.toFixed(2);$('gm').textContent=(dl2-dl).toFixed(3);
+ $('th').textContent=s.T>0?m$((posVal(s.F,s.v,Math.max(s.T-1/365,0))-posVal(s.F,s.v,s.T))*m.m):'$0';
+ $('vg').textContent=m$((posVal(s.F,s.v+0.01,s.T)-posVal(s.F,s.v,s.T))*m.m);
+ $('fs').textContent=px(s.F);draw()}
+
+function draw(){const c=$('ch'),dpr=window.devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;if(!W)return;
+ c.width=W*dpr;c.height=H*dpr;const g=c.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+ const i=inp(),s=scen(),P={l:46,r:8,t:8,b:22},Ks=S.legs.filter(l=>l.type!='F').map(l=>l.K);
+ const lo=Math.min(i.F*0.78,s.F*0.95,...Ks.map(k=>k*0.92)),hi=Math.max(i.F*1.22,s.F*1.05,...Ks.map(k=>k*1.08));
+ const N=160,xs=[...Array(N+1)].map((_,j)=>lo+(hi-lo)*j/N),a=xs.map(x=>pnl(x,s.v,s.T)),b=xs.map(x=>pnl(x,0,0));
+ let y0=Math.min(0,...a,...b),y1=Math.max(0,...a,...b);if(y1-y0<1){y1+=50;y0-=50}const pad=(y1-y0)*0.08;y0-=pad;y1+=pad;
+ const X=x=>P.l+(x-lo)/(hi-lo)*(W-P.l-P.r),Y=y=>P.t+(y1-y)/(y1-y0)*(H-P.t-P.b);
+ g.font='11px -apple-system,sans-serif';g.fillStyle='#8b949e';g.strokeStyle='#1f262f';g.lineWidth=1;
+ for(let j=0;j<=4;j++){const y=y0+(y1-y0)*j/4;g.beginPath();g.moveTo(P.l,Y(y));g.lineTo(W-P.r,Y(y));g.stroke();g.textAlign='right';g.fillText(k$(y),P.l-5,Y(y)+4)}
+ g.textAlign='center';for(let j=0;j<=4;j++){const x=lo+(hi-lo)*j/4;g.fillText(px(x),Math.min(Math.max(X(x),P.l+18),W-P.r-18),H-6)}
+ g.strokeStyle='#4b5563';g.beginPath();g.moveTo(P.l,Y(0));g.lineTo(W-P.r,Y(0));g.stroke();
+ g.setLineDash([2,4]);g.strokeStyle='#39424e';Ks.forEach(k=>{g.beginPath();g.moveTo(X(k),P.t);g.lineTo(X(k),H-P.b);g.stroke()});
+ g.lineWidth=2;g.setLineDash([6,4]);g.strokeStyle='#f0883e';g.beginPath();xs.forEach((x,j)=>j?g.lineTo(X(x),Y(b[j])):g.moveTo(X(x),Y(b[j])));g.stroke();
+ g.setLineDash([]);g.strokeStyle='#4da3ff';g.lineJoin='round';g.beginPath();xs.forEach((x,j)=>j?g.lineTo(X(x),Y(a[j])):g.moveTo(X(x),Y(a[j])));g.stroke();
+ const yn=pnl(s.F,s.v,s.T);g.fillStyle='#4da3ff';g.strokeStyle='#0e1116';g.lineWidth=2;g.beginPath();g.arc(X(s.F),Y(yn),5.5,0,7);g.fill();g.stroke();
+ if(S.hover!=null){const hx=lo+(hi-lo)*S.hover;g.strokeStyle='#8b949e';g.lineWidth=1;g.beginPath();g.moveTo(X(hx),P.t);g.lineTo(X(hx),H-P.b);g.stroke();
+  $('readout').innerHTML=`At ${px(hx)}: <span style="color:#4da3ff">${m$(pnl(hx,s.v,s.T))}</span> with ${s.d}d left · <span style="color:#f0883e">${m$(pnl(hx,0,0))}</span> at expiry`}
+ c._map={P,W}}
+function hov(e){const c=$('ch'),r=c.getBoundingClientRect(),mp=c._map;if(!mp)return;S.hover=Math.min(1,Math.max(0,(e.clientX-r.left-mp.P.l)/(mp.W-mp.P.l-mp.P.r)));draw()}
+$('ch').addEventListener('pointerdown',hov);$('ch').addEventListener('pointermove',e=>{if(e.buttons||e.pointerType=='touch')hov(e)});
+window.addEventListener('resize',draw);
+
+$('fxBtn').onclick=async()=>{const cur=MK[S.mk].fx,b=$('fxBtn');b.textContent='Fetching…';
+ const find=o=>{if(!o||typeof o!='object')return null;if(o.rates&&o.rates.USD)return{r:o.rates.USD,d:o.date};if(Array.isArray(o)){for(const x of o){const f=find(x);if(f)return f}}if(o.quote=='USD'&&o.rate)return{r:o.rate,d:o.date};return null};
+ for(const u of[`https://api.frankfurter.dev/v1/latest?base=${cur}&symbols=USD`,`https://api.frankfurter.dev/v2/rates?base=${cur}&quotes=USD`]){
+  try{const j=await(await fetch(u)).json(),f=find(j);if(f){$('F').value=(+f.r).toFixed(4);onBase();b.textContent=`Spot ${(+f.r).toFixed(4)} (ECB, ${f.d||'latest'}). Tap to refresh`;return}}catch(e){}}
+ b.textContent='Could not reach the rate service. Type the price in instead.'};
+
+const GL=[
+ ['How to read this app','basics',`The blue line is your profit or loss today (or with however many days you set), the orange dashed line is at expiry. The dot is where the market is in your scenario. Drag the sliders and watch the blue line bend towards the orange one as time runs out. Every number is in dollars for the contract quantities in your legs.`],
+ ['Call','basics',`The right, not the obligation, to buy the futures at the strike. You pay a premium for it. Buyers of calls want prices to rise, or want a ceiling on what they pay (a feed mill or a sugar refiner).`],
+ ['Put','basics',`The right to sell the futures at the strike. It is price insurance: a farmer or a sugar mill buys puts to set a floor under their crop.`],
+ ['Strike','basics',`The price the option lets you buy (call) or sell (put) at. CBOT soybean strikes come every 10¢, corn every 5¢; the app rounds presets to these steps.`],
+ ['Premium','basics',`What the option costs. The buyer pays it up front; it is the most the buyer can lose. The seller collects it and takes on the risk.`],
+ ['In, at, and out of the money','basics',`ITM: the option has value if exercised now (a call below the market, a put above). ATM: strike roughly equals the futures. OTM: no exercise value yet, only time value. OTM options are cheaper because they need a move to pay.`],
+ ['Intrinsic vs. time value','basics',`Premium = intrinsic value (what it is worth if exercised now) + time value (the chance it gets better before expiry). Time value melts to zero at expiry: that is theta.`],
+ ['Options on futures','basics',`Ag and FX options at CME/ICE are options on a futures contract, not on the physical crop. Exercise a soybean call and you receive a long futures position. The app prices them with Black-76, the standard model for this.`],
+ ['American vs. European exercise','basics',`American options can be exercised any day before expiry; European only at expiry. CBOT grain and ICE sugar options are American, but early exercise rarely matters for the payoff picture here.`],
+ ['Serial and short-dated options','basics',`Serial options expire in months with no futures of their own and settle into the next contract (e.g. January soybean options on March futures). Short-dated new crop options are cheaper, quicker options on the new-crop futures month, popular for hedging around reports and weather.`],
+ ['Long and short','basics',`Long = you bought it. Short = you sold it. Debit = you paid net premium. Credit = you collected net premium. Credit trades feel nice until the market moves against you.`],
+ ['Delta','greeks',`How much the option moves for a 1-unit move in futures. A 0.50 delta call moves about half as much as the futures. The app shows position delta in futures equivalents: 0.50 means your position behaves like half a futures contract. Rough rule: delta ≈ the chance the option finishes in the money.`],
+ ['Gamma','greeks',`How fast delta changes as the market moves. Biggest for at-the-money options near expiry. Long options = long gamma: you get longer as the market rallies and shorter as it falls, which is what you want. Short options = short gamma: big moves hurt.`],
+ ['Theta','greeks',`Time decay. The dollars your position gains or loses each day if nothing else changes. Option buyers pay theta, sellers earn it. It speeds up in the last few weeks before expiry. Drag "Days left" towards zero to feel it.`],
+ ['Vega','greeks',`Dollars gained or lost per 1 point change in implied volatility. Long options profit when vol rises, e.g. heading into a WASDE report or a hot, dry July in corn. Vol usually drops after the event: the "vol crush".`],
+ ['Rho','greeks',`Sensitivity to interest rates. Tiny for ag options; you can mostly ignore it.`],
+ ['Implied volatility','vol',`The market's expected size of moves, backed out of option prices, quoted as an annual %. 20% vol on $10 soybeans implies about a $2 range for one standard deviation over a year, or about 13¢ per day. Higher vol = more expensive options.`],
+ ['Historical (realised) volatility','vol',`How much the futures actually moved recently. If implied is well above realised, options look expensive (sellers favoured), and the reverse.`],
+ ['Skew','vol',`Options at different strikes trade at different implied vols. In grains, upside calls often carry higher vol in summer (weather-scare risk). This app uses one flat vol for every strike: keep that in mind.`],
+ ['Breakeven','basics',`The futures price at expiry where the trade makes exactly zero, after premium. Shown under "At expiry".`]
+];
+const ST=[
+ ['Long call','lc','Buy 1 call','Bullish with limited risk: the most you lose is the premium. End users buy calls to cap their purchase price while keeping the benefit if prices fall.'],
+ ['Long put','lp','Buy 1 put','The classic producer hedge: a price floor. If the market collapses the put pays; if it rallies you lose only the premium and sell the crop higher.'],
+ ['Bull call spread','bcs','Buy call, sell a higher call','Cheaper upside: selling the higher call pays for part of yours, but caps your gain at that strike.'],
+ ['Bear put spread','bps','Buy put, sell a lower put','Cheaper downside protection that stops working below the lower strike. Popular when outright puts feel expensive.'],
+ ['Straddle','strad','Buy call + put, same strike','A bet on a big move in either direction, or on vol rising. Classic pre-report trade. Loses if the market sits still (theta).'],
+ ['Strangle','strang','Buy OTM call + OTM put','Like a straddle but cheaper, because both are out of the money; needs a bigger move. Short strangle (sell both) collects premium betting on a quiet market, with large risk.'],
+ ['Short strangle','sstrang','Sell OTM call + OTM put','Range bet. You earn theta while the market stays between strikes; losses grow fast if it breaks out. Not for the faint-hearted.'],
+ ['Butterfly','fly','Buy 1 low call, sell 2 middle, buy 1 high','Cheap, limited-risk bet that the market pins near the middle strike at expiry. The payoff looks like a tent.'],
+ ['Iron condor','condor','Sell put spread + sell call spread','A range trade like the short strangle, but the outer wings cap your risk. You collect premium if the market stays inside the short strikes.'],
+ ['Collar','collar','Own the crop (long futures here), buy put, sell call','Floor and ceiling. Selling the call pays for the put, often for close to zero cost. The producer gives up upside above the call.'],
+ ['Fence (3-way)','fence','Collar + sell a further OTM put','Even cheaper than a collar, but protection only lasts between the two put strikes; below the lower put you are exposed again. Very common with grain and sugar producers.'],
+ ['Risk reversal','rr','Buy OTM call, sell OTM put (or the reverse)','A cheap directional view, often near zero cost. Traders also quote it as a measure of skew: which side the market is paying up for.'],
+ ['Ratio spread','ratio','Buy 1 put, sell 2 further OTM puts','Cheap or even a credit, and great if the market drifts to the short strike, but risk comes back below it because you are net short one put.'],
+ ['Calendar spread','','Sell a near expiry, buy a later one, same strike','Plays the difference in time decay and event vol between months. Not in the builder yet, because every leg here shares one expiry.']
+];
+function renderLearn(){const q=($('q').value||'').toLowerCase(),f=t=>!q||t.toLowerCase().includes(q);
+ const tag={basics:'Basics',greeks:'Greek',vol:'Volatility'};
+ let h=GL.filter(g=>f(g[0]+g[2])).map(g=>`<details><summary>${g[0]}<small>${tag[g[1]]}</small></summary><p>${g[2]}</p></details>`).join('');
+ const st=ST.filter(s=>f(s[0]+s[2]+s[3]));
+ if(st.length)h+='<h2>Structures</h2>'+st.map(s=>`<details><summary>${s[0]}<small>Structure</small></summary><p class="legs-txt">${s[2]}</p><p>${s[3]}</p>${s[1]?`<button class="pri" data-load="${s[1]}">Load in builder</button>`:''}</details>`).join('');
+ $('learn').innerHTML=h||'<p class="sub">Nothing matches that yet.</p>'}
+$('q').addEventListener('input',renderLearn);
+$('learn').addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.load;if(!k)return;tab('build');applyPreset(k);window.scrollTo(0,0)});
+function tab(t){$('tab-build').classList.toggle('hide',t!='build');$('tab-learn').classList.toggle('hide',t!='learn');$('nb').classList.toggle('on',t=='build');$('nl').classList.toggle('on',t=='learn');if(t=='build')draw();window.scrollTo(0,0)}
+$('nb').onclick=()=>tab('build');$('nl').onclick=()=>tab('learn');
+
+buildMkt();loadMkt();applyPreset('lp');renderLearn();
+if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
